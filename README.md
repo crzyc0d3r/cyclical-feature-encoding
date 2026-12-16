@@ -1,8 +1,8 @@
-# cyclical-feature-encoding
+# Encoding cyclical features with sine and cosine
 
-A measurable demo of sin/cos encoding for cyclical features — hour of day,
-day of week, month, wind direction — showing exactly what the raw linear
-representation loses and how much the trigonometric encoding recovers.
+Compare a raw hour feature with its sine and cosine representation.
+The experiment reports prediction errors over the full day and near
+midnight, where a linear encoding puts adjacent hours far apart.
 
 ## Why
 
@@ -14,9 +14,17 @@ properties the raw value violates:
 2. **Equal spacing** — the distance from 0 to 1 should equal the distance
    from 23 to 0.
 
-Mapping the value onto the unit circle with `sin(2*pi*v/period)` and
-`cos(2*pi*v/period)` satisfies both (one full circle = one period: 24 hours,
-7 weekdays, 12 months, 360 degrees).
+For value $`v`$ on a cycle of period $`P`$, encode the angle as a pair
+of features on the unit circle.
+
+```math
+x_1=\sin\left(\frac{2\pi v}{P}\right),\qquad
+x_2=\cos\left(\frac{2\pi v}{P}\right)
+```
+
+Choose a period of 24 for hours, 7 for weekdays, 12 for months or 360
+for directions in degrees. Adjacent values now have the same distance
+even where the cycle wraps.
 
 The demo trains the same models on a synthetic hourly-demand task (a smooth
 periodic signal with an evening peak) using the raw hour vs the sin/cos pair,
@@ -25,7 +33,7 @@ hours (22, 23, 0, 1) — where the raw encoding hurts most. A linear model goes
 from useless to near-perfect; a random forest mainly improves at the
 boundary. Both encoding properties are also verified numerically.
 
-## CODE MAP
+## Code map
 
 | File | Responsibility |
 | --- | --- |
@@ -34,15 +42,7 @@ boundary. Both encoding properties are also verified numerically.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    D[synthetic hourly demand<br/>smooth across midnight] --> R[raw hour feature]
-    D --> C[encoding.py<br/>sin/cos pair]
-    R --> M[LinearRegression + RandomForest]
-    C --> M
-    M --> T[RMSE table<br/>overall + wrap-around hours]
-    M --> P[cyclic_encoding_fit.png]
-```
+![Encoding cyclical features with sine and cosine · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
