@@ -1,42 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="629" height="515" viewBox="0 0 629 515" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="952" height="639" viewBox="0 0 952 639" role="img" aria-labelledby="title description">
   <title id="title">Encoding cyclical features with sine and cosine · Architecture and data flow</title>
   <desc id="description">synthetic hourly demand smooth across midnight → raw hour feature. synthetic hourly demand smooth across midnight → encoding.py sin/cos pair. raw hour feature → LinearRegression + RandomForest. encoding.py sin/cos pair → LinearRegression + RandomForest. LinearRegression + RandomForest → RMSE table overall + wrap-around hours. LinearRegression + RandomForest → cyclic_encoding_fit.png.</desc>
   <style>
-    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
-    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
-    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
-    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
-    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
-    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
-    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
-    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
-    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
-    @media(prefers-color-scheme:dark){
-      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
-      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
-    }
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #f1f5fc; font-weight: 700; letter-spacing: -.3px; }
+    .hero { fill: currentColor; font-weight: 700; letter-spacing: -.6px; }
+    .detail { fill: #c0cfe2; font-weight: 400; letter-spacing: 0; }
+    .inverse { fill: #10213a; }
+    .label { fill: currentColor; font-weight: 600; letter-spacing: 0; }
+    .line,.glyph { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .return { stroke-dasharray: 8 8; }
+    .inverse.detail { fill: #213a5b; }
   </style>
-  <defs>
-    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
-    <g id="i-clock" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M24 11v14l9 6"/></g>
-    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
-    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
-    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
-  </defs>
-  <rect x="1" y="1" width="627" height="513" rx="22" class="page"/>
-  <g transform="translate(26 26)">
-    <g class="gray"><path d="M251.24,76.33 C239.61,88.47 226.6,102.05 214.58,114.6" class="edge-bg"/><path d="M251.24,76.33 C239.61,88.47 226.6,102.05 214.58,114.6" class="edge"/><polygon class="arrow" points="217.22,117.05 207.49,122 212.02,112.07"/></g>
-    <g class="gray"><path d="M323.07,76.33 C333.56,87.18 345.16,99.19 356.17,110.58" class="edge-bg"/><path d="M323.07,76.33 C333.56,87.18 345.16,99.19 356.17,110.58" class="edge"/><polygon class="arrow" points="358.76,108.07 363.32,117.98 353.57,113.08"/></g>
-    <g class="gray"><path d="M205.06,193.47 C216.39,205.3 229.35,218.83 241.58,231.59" class="edge-bg"/><path d="M205.06,193.47 C216.39,205.3 229.35,218.83 241.58,231.59" class="edge"/><polygon class="arrow" points="243.93,228.84 248.45,238.77 238.73,233.83"/></g>
-    <g class="gray"><path d="M365.93,197.33 C355.44,208.19 343.84,220.19 332.83,231.58" class="edge-bg"/><path d="M365.93,197.33 C355.44,208.19 343.84,220.19 332.83,231.58" class="edge"/><polygon class="arrow" points="335.43,234.08 325.68,238.98 330.24,229.07"/></g>
-    <g class="gray"><path d="M243.73,318.4 C231.02,329.39 216.81,341.67 202.99,353.61" class="edge-bg"/><path d="M243.73,318.4 C231.02,329.39 216.81,341.67 202.99,353.61" class="edge"/><polygon class="arrow" points="205.65,356.08 195.5,360.09 200.94,350.62"/></g>
-    <g class="gray"><path d="M330.27,318.4 C348.48,334.15 369.78,352.55 388.6,368.82" class="edge-bg"/><path d="M330.27,318.4 C348.48,334.15 369.78,352.55 388.6,368.82" class="edge"/><polygon class="arrow" points="390.95,366.08 396.38,375.54 386.23,371.53"/></g>
-    <g class="ink"><rect class="node" x="141" y="0" width="292" height="76" rx="14"/><circle class="well" cx="172" cy="38" r="20"/><use xlink:href="#i-grid" transform="translate(158.8,24.8) scale(.55)"/><text x="308" y="32.5" class="main">synthetic hourly demand</text><text x="308" y="55.5" class="sub">smooth across midnight</text></g>
-    <g class="blue"><rect class="node" x="62.5" y="125.01" width="221" height="68" rx="14"/><circle class="well" cx="93.5" cy="159.01" r="20"/><use xlink:href="#i-clock" transform="translate(80.3,145.81) scale(.55)"/><text x="194" y="165.01" class="main">raw hour feature</text></g>
-    <g class="blue"><rect class="node" x="310.5" y="121.01" width="183" height="76" rx="14"/><circle class="well" cx="341.5" cy="159.01" r="20"/><use xlink:href="#i-code" transform="translate(328.3,145.81) scale(.55)"/><text x="423" y="153.51" class="main">encoding.py</text><text x="423" y="176.51" class="sub">sin/cos pair</text></g>
-    <g class="violet"><rect class="node" x="165.5" y="242.01" width="243" height="76" rx="14"/><circle class="well" cx="196.5" cy="280.01" r="20"/><use xlink:href="#i-tune" transform="translate(183.3,266.81) scale(.55)"/><text x="308" y="274.51" class="main">LinearRegression +</text><text x="308" y="297.51" class="main">RandomForest</text></g>
-    <g class="green"><rect class="node" x="0" y="363.01" width="272" height="99" rx="14"/><circle class="well" cx="31" cy="412.51" r="20"/><use xlink:href="#i-grid" transform="translate(17.8,399.31) scale(.55)"/><text x="157" y="395.51" class="main">RMSE table</text><text x="157" y="418.51" class="sub">overall + wrap-around</text><text x="157" y="441.51" class="sub">hours</text></g>
-    <g class="green"><rect class="node" x="299.5" y="378.51" width="277" height="68" rx="14"/><circle class="well" cx="330.5" cy="412.51" r="20"/><use xlink:href="#i-check" transform="translate(317.3,399.31) scale(.55)"/><text x="459" y="418.51" class="main">cyclic_encoding_fit.png</text></g>
+  <rect x="1" y="1" width="950" height="637" rx="24" fill="#101b2a" stroke="#304157" stroke-width="2"/>
+    <g transform="translate(31 29)">
+  <g color="#57e0cb"><path d="M387.53,83.2V90.06Q387.53,104.06 373.53,104.06H344.98Q330.98,104.06 330.98,118.06V124.91" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M387.53,83.2V90.06Q387.53,104.06 373.53,104.06H344.98Q330.98,104.06 330.98,118.06V124.91"/><polygon points="324.58,123.41 330.98,135.41 337.38,123.41" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#8eb5ff"><path d="M498.32,83.2V87.87Q498.32,101.87 512.32,101.87H535.38Q549.38,101.87 549.38,115.87V120.53" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M498.32,83.2V87.87Q498.32,101.87 512.32,101.87H535.38Q549.38,101.87 549.38,115.87V120.53"/><polygon points="542.98,119.03 549.38,131.03 555.78,119.03" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#8eb5ff"><path d="M316.3,210.88V217.66Q316.3,231.66 330.3,231.66H358.63Q372.63,231.66 372.63,245.66V252.43" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M316.3,210.88V217.66Q316.3,231.66 330.3,231.66H358.63Q372.63,231.66 372.63,245.66V252.43"/><polygon points="366.23,250.93 372.63,262.93 379.03,250.93" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#8eb5ff"><path d="M564.43,215.09V219.75Q564.43,233.75 550.43,233.75H527.38Q513.38,233.75 513.38,247.75V252.42" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M564.43,215.09V219.75Q564.43,233.75 550.43,233.75H527.38Q513.38,233.75 513.38,247.75V252.42"/><polygon points="506.98,250.92 513.38,262.92 519.78,250.92" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#57e0cb"><path d="M375.94,347.06V352.25Q375.94,366.25 361.94,366.25H327.1Q313.1,366.25 313.1,380.25V385.43" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M375.94,347.06V352.25Q375.94,366.25 361.94,366.25H327.1Q313.1,366.25 313.1,380.25V385.43"/><polygon points="306.7,383.93 313.1,395.93 319.5,383.93" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#8eb5ff"><path d="M509.43,347.06V360.53Q509.43,374.53 523.43,374.53H585.4Q599.4,374.53 599.4,388.53V402.01" stroke="#101b2a" stroke-width="6.5" fill="none"/><path class="line" d="M509.43,347.06V360.53Q509.43,374.53 523.43,374.53H585.4Q599.4,374.53 599.4,388.53V402.01"/><polygon points="593,400.51 599.4,412.51 605.8,400.51" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/></g>
+  <g color="#dae8fa"><rect x="217.49" y="0" width="450.4" height="82.84" rx="41.42" fill="#dae8fa" stroke="#dae8fa" stroke-width="1.7"/><text x="442.69" y="36.76" class="inverse" font-size="23">synthetic hourly demand</text><text x="442.69" y="61.77" class="inverse detail" font-size="20">smooth across midnight</text></g>
+  <g color="#57e0cb"><rect x="96.4" y="136.26" width="340.88" height="74.12" rx="15" fill="#103633" stroke="#347d74" stroke-width="1.7"/><text x="266.85" y="180.58" class="main" font-size="22">raw hour feature</text></g>
+  <g color="#8eb5ff"><rect x="478.93" y="131.9" width="282.27" height="82.84" rx="15" fill="#192e50" stroke="#466a9d" stroke-width="1.7"/><text x="620.07" y="168.83" class="main" font-size="22">encoding.py</text><text x="620.07" y="192.84" class="detail" font-size="19">sin/cos pair</text></g>
+  <g color="#8eb5ff"><rect x="255.28" y="263.79" width="374.82" height="82.84" rx="15" fill="#192e50" stroke="#466a9d" stroke-width="1.7"/><text x="442.69" y="299.22" class="main" font-size="22">LinearRegression +</text><text x="442.69" y="325.72" class="main" font-size="22">RandomForest</text></g>
+  <g color="#57e0cb"><text x="209.77" y="440.97" class="hero" font-size="26">RMSE table</text><text x="209.77" y="468.98" class="detail" font-size="23">overall + wrap-around hours</text><g transform="translate(98.77 499.59) scale(0.9250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18v43c0 17 60 17 60 0V18M11 31c0 16 60 16 60 0M11 46c0 16 60 16 60 0" fill="currentColor" fill-opacity=".08" stroke-opacity=".35"/><ellipse cx="41" cy="18" rx="30" ry="12" fill="currentColor" fill-opacity=".20"/><path d="M23 55h4" stroke-width="3" opacity="0.9"/><path d="M90 18v43c0 17 60 17 60 0V18M90 31c0 16 60 16 60 0M90 46c0 16 60 16 60 0" fill="currentColor" fill-opacity=".08" stroke-opacity=".35"/><ellipse cx="120" cy="18" rx="30" ry="12" fill="currentColor" fill-opacity=".20"/><path d="M102 55h4" stroke-width="3" opacity="0.9"/><path d="M169 18v43c0 17 60 17 60 0V18M169 31c0 16 60 16 60 0M169 46c0 16 60 16 60 0" fill="currentColor" fill-opacity=".08" stroke-opacity=".35"/><ellipse cx="199" cy="18" rx="30" ry="12" fill="currentColor" fill-opacity=".20"/><path d="M181 55h4" stroke-width="3" opacity="0.9"/></g></g></g>
+  <g color="#8eb5ff"><text x="675.6" y="454.72" class="hero" font-size="26">cyclic_encoding_fit.png</text><g transform="translate(564.6 482.7) scale(0.9250)" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5V69H229" opacity=".5"/><path d="M14 36H228" stroke-dasharray="4 6" opacity=".22"/><path d="M17 39Q42 -13 68 39T120 39T172 39T224 39" stroke-width="3.6"/></g></g></g>
   </g>
 </svg>
